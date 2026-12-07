@@ -9,7 +9,7 @@ import { sceneRef } from './studio/logic'
 import { currentPhase, dismissJob, isActive, noteEstimate, remainingSeconds, resumeJob, useJobs, useNow, type TrackedJob } from './jobs'
 import { fmtClock, fmtEta, fmtLeft } from './time'
 
-export type JobTab = 'generate' | 'studio' | 'vhs' | 'history' | 'models' | 'loras' | 'audio'
+export type JobTab = 'generate' | 'studio' | 'studio3d' | 'vhs' | 'history' | 'models' | 'loras' | 'audio'
 
 /** Wo ein Auftrag hingehört (für „Zeigen“ und ob ein Hinweis nötig ist) */
 export function originTab(j: { kind: string; params: Record<string, any> }): JobTab {
