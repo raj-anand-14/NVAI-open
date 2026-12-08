@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, lazy, Suspense, useCallback, useEffect, useState } from 'react'
 import { api, connectEvents, type Health, type ServerEvent, type StudioChangedEvent, type UpdateInfo } from './api'
 import { GpuChip } from './components/GpuChip'
 import { VramChip } from './components/VramChip'
@@ -17,8 +17,10 @@ import { applyJobEvent, syncJobs, type TrackedJob } from './flow/jobs'
 import { Welcome, type Intent } from './flow/Welcome'
 import { SetupAssistant } from './flow/SetupAssistant'
 import { FoldChevron } from './flow/studio/FlowBar'
+// three.js kommt nur mit dem 3D-Studio: erst beim Öffnen des Reiters laden
+const Studio3D = lazy(() => import('./studio3d/Studio3D').then((m) => ({ default: m.Studio3D })))
 
-type Tab = 'generate' | 'studio' | 'vhs' | 'history' | 'models' | 'loras' | 'audio'
+type Tab = 'generate' | 'studio' | 'studio3d' | 'vhs' | 'history' | 'models' | 'loras' | 'audio'
 
 // Studio vorn und beim Start offen (Nutzer 27.10.2026: „die App soll zukünftig mit Studio in der ersten Position und
 // gleich offen starten, danach folgen Generate, History und Models“); VHS seit 28.10. als eigener Reiter (Nutzer:
@@ -26,6 +28,8 @@ type Tab = 'generate' | 'studio' | 'vhs' | 'history' | 'models' | 'loras' | 'aud
 const TABS: { id: Tab; label: string }[] = [
   { id: 'studio', label: t('Studio', 'Studio') },
   { id: 'generate', label: t('Generieren', 'Generate') },
+  // 3D Studio: Text/Bild → 3D, Viewer und Modell-Galerie auf einer Seite
+  { id: 'studio3d', label: t('3D-Studio', '3D Studio') },
   { id: 'history', label: t('Verlauf', 'History') },
   { id: 'models', label: t('Modelle', 'Models') },
   // Seit 0.5.29 (Nutzer 16.11.2026: „integriere neuen Bereich ‚LoRA erstellen/Bearbeiten‘“), vor VHS, das ganz hinten bleibt
@@ -470,7 +474,7 @@ export function App() {
       <JobDock open={dockOpen} pinned={dockPinned} onClose={() => { setDockOpen(false); setDockPinned(false) }} onShow={showJob}
         tab={tab} studioEvent={studioEvent} />
 
-      <main className={tab === 'studio' ? 'content studio-mode' : 'content'}>
+      <main className={tab === 'studio' || tab === 'studio3d' ? 'content studio-mode' : 'content'}>
         {/* Generieren und VHS bleiben nach dem ersten Besuch bestehen, nur ausgeblendet: Ein laufender Auftrag behält so
             Fortschritt und „Abbrechen“, Prompt und Einstellungen bleiben (vorher war beim Zurückkommen alles weg) */}
         {(tab === 'generate' || kept.generate) && (
@@ -494,6 +498,7 @@ export function App() {
             <AudioPanel event={events} active={tab === 'audio'} />
           </div>
         )}
+        {tab === 'studio3d' && <Suspense fallback={null}><Studio3D embedded /></Suspense>}
         {tab === 'history' && <HistoryPanel event={events} />}
         {tab === 'models' && (
           // Ein gelöschtes Modell: Generieren und Studio lesen ihre Modellliste neu (der Server meldet nur LoRAs)
