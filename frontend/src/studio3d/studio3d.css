@@ -179,3 +179,13 @@
   .s3-body { grid-template-columns: 1fr; }
   .s3-stage { min-height: 420px; }
 }
+
+/* delete confirmation */
+.s3-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: rgba(0,0,0,.55); backdrop-filter: blur(3px); }
+.s3-modal-box { width: min(400px, 92vw); padding: 20px; border-radius: 16px; background: var(--s3-panel); border: 1px solid var(--s3-line); box-shadow: 0 30px 80px -20px #000; }
+.s3-modal-box h3 { margin: 0 0 6px; font-size: 17px; }
+.s3-modal-box p { margin: 0 0 18px; color: var(--s3-muted); overflow-wrap: anywhere; }
+.s3-modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.s3-modal-actions button { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--s3-line); background: var(--s3-panel-2); }
+.s3-modal-actions button.danger { border-color: transparent; background: #d64545; color: #fff; font-weight: 600; }
+.s3-modal-actions button:focus-visible { outline: 2px solid var(--s3-a2); outline-offset: 2px; }
